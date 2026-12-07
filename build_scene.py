@@ -395,11 +395,12 @@ SUNK_LEN = 9.0
 
 def lantern_state(t):
     """Lantern path: right -> left at depth, ends under the drowned pier."""
-    x = hermite([(0.0, 3.9, -0.66), (4.0, 1.3, -0.68), (6.6, -0.55, -0.7),
-                 (8.0, -1.5, -0.6)], t)
-    y = hermite([(0.0, 6.0, 0.0), (5.0, 6.15, 0.1), (8.0, 6.9, 0.35)], t)
-    z = hermite([(0.0, -1.05, 0.0), (5.0, -1.15, -0.06), (8.0, -1.6, -0.25)], t)
-    fade = 1.0 - smooth((t - 5.3) / 2.0)  # dims 5.3s -> 7.3s
+    # stays in open water in front of the pier (visible from above), then slips
+    # under the drowned section of the deck; screen-x decreases the whole time
+    x = hermite([(0.0, 3.9, -0.7), (4.0, 0.9, -0.75), (5.5, -0.3, -0.6), (8.0, -0.95, -0.15)], t)
+    y = hermite([(0.0, 6.0, -0.5), (4.0, 3.2, -0.5), (5.5, 3.6, 0.9), (8.0, 6.4, 0.6)], t)
+    z = hermite([(0.0, -1.05, 0.05), (3.5, -0.75, 0.05), (5.3, -0.72, -0.1), (6.8, -1.3, -0.3), (8.0, -1.6, -0.1)], t)
+    fade = 1.0 - smooth((t - 5.6) / 1.8)  # dims 5.6s -> 7.4s
     return Vector((x, y, z)), fade
 
 
@@ -817,7 +818,7 @@ def build_environment(col):
     fog.visible_shadow = False
     # dawn sun: low, from behind the scene (backlights the fog), faint warm
     sd = bpy.data.lights.new("Dawn_Sun", "SUN")
-    sd.energy = 0.75
+    sd.energy = 0.45
     sd.color = (1.0, 0.86, 0.78)
     sd.angle = math.radians(4.0)
     sun = bpy.data.objects.new("Dawn_Sun", sd)
